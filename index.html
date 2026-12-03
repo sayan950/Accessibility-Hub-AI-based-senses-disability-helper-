@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SilentVoice — AI Accessibility Platform</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4/hands.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3/drawing_utils.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-gradient"></div>
+        <div class="bg-grid"></div>
+        <div class="floating-orbs">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+            <div class="orb orb-4"></div>
+            <div class="orb orb-5"></div>
+        </div>
+    </div>
+
+    <!-- Screen Reader -->
+    <div id="sr-live" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+    <a href="#main" class="skip-nav">Skip to content</a>
+
+    <!-- Loading Screen -->
+    <div id="loader" class="loader-screen">
+        <div class="loader-content">
+            <div class="loader-icon">
+                <i class="fas fa-universal-access"></i>
+            </div>
+            <div class="loader-bar"><div class="loader-fill"></div></div>
+            <p>Loading SilentVoice...</p>
+        </div>
+    </div>
+
+    <!-- Top Control Bar -->
+    <div class="control-bar" role="toolbar" aria-label="Quick settings">
+        <div class="control-bar-inner">
+            <div class="control-left">
+                <button id="ctl-font-up" title="Increase text size" aria-label="Increase font"><i class="fas fa-text-height"></i></button>
+                <button id="ctl-font-down" title="Decrease text size" aria-label="Decrease font"><i class="fas fa-text-width"></i></button>
+                <button id="ctl-contrast" title="High contrast" aria-label="Toggle contrast"><i class="fas fa-adjust"></i></button>
+            </div>
+            <div class="control-right">
+                <button id="ctl-theme" title="Toggle theme" aria-label="Toggle theme">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button id="ctl-voice" title="Voice control" aria-label="Voice control">
+                    <i class="fas fa-microphone-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="hero-header">
+        <div class="hero-inner">
+            <div class="hero-badge">
+                <span class="badge-dot"></span> AI-Powered Accessibility
+            </div>
+            <div class="hero-logo">
+                <div class="logo-glow">
+                    <i class="fas fa-universal-access"></i>
+                </div>
+                <h1>Access<span class="gradient-text">Ability</span> Hub</h1>
+            </div>
+            <p class="hero-sub">Breaking communication barriers with artificial intelligence.<br>
+            Designed for <strong>Blindness</strong>, <strong>Hearing</strong>, and <strong>Speech</strong> disabilities.</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="glass-nav" role="navigation" aria-label="Main Navigation">
+        <div class="nav-track">
+            <div class="nav-indicator" id="nav-indicator"></div>
+            <button class="nav-item active" data-cat="home" aria-label="Home">
+                <div class="nav-icon"><i class="fas fa-home"></i></div>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" data-cat="blindness" aria-label="Blindness tools">
+                <div class="nav-icon blind-icon"><i class="fas fa-eye-slash"></i></div>
+                <span>Blindness</span>
+            </button>
+            <button class="nav-item" data-cat="hearing" aria-label="Hearing tools">
+                <div class="nav-icon hear-icon"><i class="fas fa-deaf"></i></div>
+                <span>Hearing</span>
+            </button>
+            <button class="nav-item" data-cat="speech" aria-label="Speech tools">
+                <div class="nav-icon speech-icon"><i class="fas fa-comment-slash"></i></div>
+                <span>Speech</span>
+            </button>
+            <button class="nav-item" data-cat="emergency" aria-label="Emergency SOS">
+                <div class="nav-icon sos-icon-nav"><i class="fas fa-exclamation-triangle"></i></div>
+                <span>SOS</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Sub Navigation -->
+    <div class="sub-nav-wrap" id="sub-nav-wrap">
+        <div class="sub-nav-scroll" id="sub-nav"></div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- MAIN -->
+    <!-- ================================================================ -->
+    <main id="main">
+
+        <!-- =================== HOME =================== -->
+        <section id="sec-home" class="page active">
+            <div class="home-grid">
+                <!-- Blindness Card -->
+                <div class="feature-card card-blind" data-goto="blindness" tabindex="0" role="button">
+                    <div class="card-glow"></div>
+                    <div class="card-content">
+                        <div class="card-icon-wrap">
+                            <div class="card-icon-bg blind-bg">
+                                <i class="fas fa-eye-slash"></i>
+                            </div>
+                            <span class="card-count">6 tools</span>
+                        </div>
+                        <h3>Blindness & Visual</h3>
+                        <p>Voice navigation, screen reader, camera scene description, OCR text reader, color detection.</p>
+                        <div class="card-features">
+                            <span><i class="fas fa-microphone-alt"></i> Voice Control</span>
+                            <span><i class="fas fa-camera"></i> Camera AI</span>
+                            <span><i class="fas fa-palette"></i> Colors</span>
+                        </div>
+                        <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+                    </div>
+                </div>
+
+                <!-- Hearing Card -->
+                <div class="feature-card card-hear" data-goto="hearing" tabindex="0" role="button">
+                    <div class="card-glow"></div>
+                    <div class="card-content">
+                        <div class="card-icon-wrap">
+                            <div class="card-icon-bg hear-bg">
+                                <i class="fas fa-deaf"></i>
+                            </div>
+                            <span class="card-count">4 tools</span>
+                        </div>
+                        <h3>Hearing Impairment</h3>
+                        <p>AI sign language detection, live speech captioning, sound visualization, visual alert system.</p>
+                        <div class="card-features">
+                            <span><i class="fas fa-hand-paper"></i> Sign AI</span>
+                            <span><i class="fas fa-closed-captioning"></i> Captions</span>
+                            <span><i class="fas fa-wave-square"></i> Sound Viz</span>
+                        </div>
+                        <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+                    </div>
+                </div>
+
+                <!-- Speech Card -->
+                <div class="feature-card card-speech" data-goto="speech" tabindex="0" role="button">
+                    <div class="card-glow"></div>
+                    <div class="card-content">
+                        <div class="card-icon-wrap">
+                            <div class="card-icon-bg speech-bg">
+                                <i class="fas fa-comment-slash"></i>
+                            </div>
+                            <span class="card-count">4 tools</span>
+                        </div>
+                        <h3>Speech & Language</h3>
+                        <p>AAC communication board, text-to-speech, picture symbol cards, sentence builder with prediction.</p>
+                        <div class="card-features">
+                            <span><i class="fas fa-th-large"></i> AAC Board</span>
+                            <span><i class="fas fa-volume-up"></i> TTS</span>
+                            <span><i class="fas fa-puzzle-piece"></i> Builder</span>
+                        </div>
+                        <div class="card-arrow"><i class="fas fa-arrow-right"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-strip">
+                <div class="stat-pill">
+                    <i class="fas fa-globe"></i>
+                    <div><strong>2.2B</strong><small>Visually Impaired</small></div>
+                </div>
+                <div class="stat-pill">
+                    <i class="fas fa-ear-deaf"></i>
+                    <div><strong>466M</strong><small>Hearing Loss</small></div>
+                </div>
+                <div class="stat-pill">
+                    <i class="fas fa-comment-slash"></i>
+                    <div><strong>40M+</strong><small>Speech Disabilities</small></div>
+                </div>
+                <div class="stat-pill">
+                    <i class="fas fa-shield-alt"></i>
+                    <div><strong>100%</strong><small>Private</small></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================== BLINDNESS =================== -->
+                <!-- =================== BLINDNESS =================== -->
+        <section id="sec-blindness" class="page">
+
+            <!-- Tool 1: Voice Navigator -->
+            <div id="blind-voice" class="tool active">
+                <div class="tool-top">
+                    <div class="tool-badge blind-accent"><i class="fas fa-microphone-alt"></i> Voice Navigator</div>
+                    <p class="tool-desc">Control the app with voice. Say commands to navigate.</p>
+                </div>
+                <div class="tool-body center-col">
+                    <div class="mic-ring-wrap">
+                        <div class="mic-ring" id="mic-ring">
+                            <button id="btn-voice-start" class="mic-main-btn" aria-label="Activate voice">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                        <div class="mic-visualizer" id="mic-viz">
+                            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <p class="mic-label" id="voice-label">Tap to activate voice control</p>
+                    <div class="voice-result glass-panel" id="voice-result" aria-live="polite"></div>
+
+                    <!-- Collapsible Commands -->
+
+                        
+                            <div class="commands-toggle-left">
+                                <i class="fas fa-terminal"></i><span>Voice Commands</span>
+                            </div>
+                            <div class="commands-toggle-right">
+                                <span class="commands-hint">9 commands</span>
+                                <i class="fas fa-chevron-down toggle-arrow" id="commands-arrow"></i>
+                            </div>
+                        </button>
+                        <div class="commands-body" id="commands-body">
+                            <div class="cmd-grid">
+                                <div class="cmd"><code>"read page"</code><span>Read content aloud</span></div>
+                                <div class="cmd"><code>"go to hearing"</code><span>Navigate section</span></div>
+                                <div class="cmd"><code>"go to speech"</code><span>Navigate section</span></div>
+                                <div class="cmd"><code>"what time"</code><span>Current time</span></div>
+                                <div class="cmd"><code>"dark mode"</code><span>Toggle theme</span></div>
+                                <div class="cmd"><code>"increase font"</code><span>Bigger text</span></div>
+                                <div class="cmd"><code>"emergency"</code><span>Open SOS</span></div>
+                                <div class="cmd"><code>"help"</code><span>List commands</span></div>
+                                <div class="cmd"><code>"stop"</code><span>Stop speaking</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool 2: Screen Reader -->
+            <div id="blind-reader" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge blind-accent"><i class="fas fa-book-reader"></i> Screen Reader</div>
+                    <p class="tool-desc">Paste text and hear it read aloud with word highlighting.</p>
+                </div>
+                <div class="tool-body">
+                    <div class="reader-grid">
+                        <div class="reader-input-col">
+                            <textarea id="reader-text" class="modern-textarea" rows="8"
+                                      placeholder="Paste any text here to read aloud..."
+                                      aria-label="Text to read"></textarea>
+                            <div class="btn-row">
+                                <button id="btn-read" class="btn btn-glow">
+                                    <i class="fas fa-play"></i> Read Aloud
+                                </button>
+                                <button id="btn-pause-read" class="btn btn-ghost" disabled>
+                                    <i class="fas fa-pause"></i>
+                                </button>
+                                <button id="btn-stop-read" class="btn btn-ghost-danger" disabled>
+                                    <i class="fas fa-stop"></i>
+                                </button>
+                            </div>
+                            <div class="settings-row">
+                                <div class="mini-setting">
+                                    <label>Voice</label>
+                                    <select id="reader-voice" class="modern-select"></select>
+                                </div>
+                                <div class="mini-setting">
+                                    <label>Speed <span id="rd-speed-v">1.0</span>x</label>
+                                    <input type="range" id="reader-speed" class="modern-range"
+                                           min="0.3" max="3" step="0.1" value="1">
+                                </div>
+                                <div class="mini-setting">
+                                    <label>Pitch <span id="rd-pitch-v">1.0</span></label>
+                                    <input type="range" id="reader-pitch" class="modern-range"
+                                           min="0" max="2" step="0.1" value="1">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="reader-preview-col">
+                            <h4><i class="fas fa-align-left"></i> Reading Preview</h4>
+                            <div id="reader-preview" class="reader-preview-box" aria-live="polite">
+                                <span class="dim-text">Words highlight here as they are read...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool 3: Scene Describer -->
+            <div id="blind-scene" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge blind-accent"><i class="fas fa-camera"></i> Scene Describer</div>
+                    <p class="tool-desc">Point camera at surroundings. AI describes what it sees.</p>
+                </div>
+                <div class="tool-body center-col">
+                    <div class="cam-frame">
+                        <video id="scene-video" autoplay playsinline></video>
+                        <canvas id="scene-canvas"></canvas>
+                        <div class="cam-placeholder" id="scene-ph">
+                            <i class="fas fa-camera"></i><span>Camera preview</span>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button id="btn-scene-start" class="btn btn-glow">
+                            <i class="fas fa-play"></i> Start Camera
+                        </button>
+                        <button id="btn-scene-capture" class="btn btn-accent" disabled>
+                            <i class="fas fa-camera"></i> Capture
+                        </button>
+                        <button id="btn-scene-stop" class="btn btn-ghost-danger" disabled>
+                            <i class="fas fa-stop"></i> Stop
+                        </button>
+                    </div>
+                    <div class="result-card glass-panel" style="width:100%;max-width:640px;">
+                        <h4><i class="fas fa-info-circle"></i> Scene Description</h4>
+                        <div id="scene-desc" aria-live="polite">
+                            <span class="dim-text">Description appears after capture...</span>
+                        </div>
+                        <button id="btn-speak-scene" class="btn btn-glow btn-sm" style="margin-top:12px;">
+                            <i class="fas fa-volume-up"></i> Speak
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool 4: Color Detector -->
+            <div id="blind-color" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge blind-accent"><i class="fas fa-palette"></i> Color Detector</div>
+                    <p class="tool-desc">Detect colors from camera in real-time and speak them.</p>
+                </div>
+                <div class="tool-body center-col">
+                    <div class="cam-frame small-frame">
+                        <video id="color-video" autoplay playsinline></video>
+                        <canvas id="color-canvas"></canvas>
+                        <div class="cam-crosshair">
+                            <div class="ch-h"></div><div class="ch-v"></div><div class="ch-center"></div>
+                        </div>
+                        <div class="cam-placeholder" id="color-ph">
+                            <i class="fas fa-palette"></i><span>Color detection</span>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button id="btn-color-start" class="btn btn-glow">
+                            <i class="fas fa-play"></i> Start
+                        </button>
+                        <button id="btn-color-stop" class="btn btn-ghost-danger" disabled>
+                            <i class="fas fa-stop"></i> Stop
+                        </button>
+                    </div>
+                    <div class="color-result-card glass-panel">
+                        <div class="color-big-swatch" id="color-swatch"></div>
+                        <div class="color-data">
+                            <h3 id="color-name-display">Point camera at objects</h3>
+                            <p>RGB: <code id="color-rgb-val">—</code></p>
+                            <p>HEX: <code id="color-hex-val">—</code></p>
+                            <p>Light: <span id="color-bright-val">—</span></p>
+                        </div>
+                        <button id="btn-speak-color" class="btn btn-glow btn-sm">
+                            <i class="fas fa-volume-up"></i> Say Color
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+            <!-- Voice Navigator -->
+            <div id="blind-voice" class="tool active">
+                <div class="tool-top">
+                    <div class="tool-badge blind-accent"><i class="fas fa-microphone-alt"></i> Voice Navigator</div>
+                    <p class="tool-desc">Control the entire app with your voice. Say commands to navigate and interact.</p>
+                </div>
+                <div class="tool-body center-col">
+                    <div class="mic-ring-wrap">
+                        <div class="mic-ring" id="mic-ring">
+                            <button id="btn-voice-start" class="mic-main-btn" aria-label="Activate voice">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                        <div class="mic-visualizer" id="mic-viz">
+                            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <p class="mic-label" id="voice-label">Tap to activate voice control</p>
+                    <div class="voice-result glass-panel" id="voice-result" aria-live="polite"></div>
+
+                                        
+                                
+                            </div>
+                            <div class="commands-toggle-right">
+                               
+                                
+                        </button>
+                        <div class="commands-body" id="commands-body">
+                            
+
+            <!-- Screen Reader -->
+            <div id="blind-reader" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge blind-accent"><i class="fas fa-book-reader"></i> Screen Reader</div>
+                    <p class="tool-desc">Paste or type text. It reads aloud with word-by-word highlighting.</p>
+                </div>
+                <div class="tool-body">
+                    <div class="reader-grid">
+                        <div class="reader-input-col">
+                            <textarea id="reader-text" class="modern-textarea" rows="8" placeholder="Paste any text here to read it aloud..." aria-label="Text to read"></textarea>
+                            <div class="btn-row">
+                                <button id="btn-read" class="btn btn-glow"><i class="fas fa-play"></i> Read Aloud</button>
+                                <button id="btn-pause-read" class="btn btn-ghost" disabled><i class="fas fa-pause"></i></button>
+                                <button id="btn-stop-read" class="btn btn-ghost-danger" disabled><i class="fas fa-stop"></i></button>
+                            </div>
+                            <div class="settings-row">
+                                <div class="mini-setting">
+                                    <label>Voice</label>
+                                    <select id="reader-voice" class="modern-select"></select>
+                                </div>
+                                <div class="mini-setting">
+                                    <label>Speed <span id="rd-speed-v">1.0</span>x</label>
+                                    <input type="range" id="reader-speed" class="modern-range" min="0.3" max="3" step="0.1" value="1">
+                                </div>
+                                <div class="mini-setting">
+                                    <label>Pitch <span id="rd-pitch-v">1.0</span></label>
+                                    <input type="range" id="reader-pitch" class="modern-range" min="0" max="2" step="0.1" value="1">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="reader-preview-col">
+                            <h4><i class="fas fa-align-left"></i> Reading Preview</h4>
+                            <div id="reader-preview" class="reader-preview-box" aria-live="polite">
+                                <span class="dim-text">Text appears here with highlighting...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scene Describer -->
+            <div id="blind-scene" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge blind-accent"><i class="fas fa-camera"></i> Scene Describer</div>
+                    <p class="tool-desc">Point your camera at surroundings. AI describes what it sees.</p>
+                </div>
+                <div class="tool-body center-col">
+                    <div class="cam-frame">
+                        <video id="scene-video" autoplay playsinline></video>
+                        <canvas id="scene-canvas"></canvas>
+                        <div class="cam-placeholder" id="scene-ph">
+                            <i class="fas fa-camera"></i>
+                            <span>Camera preview</span>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button id="btn-scene-start" class="btn btn-glow"><i class="fas fa-play"></i> Start Camera</button>
+                        <button id="btn-scene-capture" class="btn btn-accent" disabled><i class="fas fa-camera"></i> Capture</button>
+                        <button id="btn-scene-stop" class="btn btn-ghost-danger" disabled><i class="fas fa-stop"></i> Stop</button>
+                    </div>
+                    <div class="result-card glass-panel" id="scene-result-card">
+                        <h4><i class="fas fa-info-circle"></i> Scene Description</h4>
+                        <div id="scene-desc" aria-live="polite"><span class="dim-text">Description appears after capture...</span></div>
+                        <button id="btn-speak-scene" class="btn btn-glow btn-sm" style="margin-top:12px;"><i class="fas fa-volume-up"></i> Speak</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Color Detector -->
+            <div id="blind-color" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge blind-accent"><i class="fas fa-palette"></i> Color Detector</div>
+                    <p class="tool-desc">Detects colors from your camera in real-time and speaks them.</p>
+                </div>
+                <div class="tool-body center-col">
+                    <div class="cam-frame small-frame">
+                        <video id="color-video" autoplay playsinline></video>
+                        <canvas id="color-canvas"></canvas>
+                        <div class="cam-crosshair"><div class="ch-h"></div><div class="ch-v"></div><div class="ch-center"></div></div>
+                        <div class="cam-placeholder" id="color-ph">
+                            <i class="fas fa-palette"></i><span>Color detection</span>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button id="btn-color-start" class="btn btn-glow"><i class="fas fa-play"></i> Start</button>
+                        <button id="btn-color-stop" class="btn btn-ghost-danger" disabled><i class="fas fa-stop"></i> Stop</button>
+                    </div>
+                    <div class="color-result-card glass-panel">
+                        <div class="color-big-swatch" id="color-swatch"></div>
+                        <div class="color-data">
+                            <h3 id="color-name-display">Point camera at objects</h3>
+                            <p>RGB: <code id="color-rgb-val">—</code></p>
+                            <p>HEX: <code id="color-hex-val">—</code></p>
+                            <p>Light: <span id="color-bright-val">—</span></p>
+                        </div>
+                        <button id="btn-speak-color" class="btn btn-glow btn-sm"><i class="fas fa-volume-up"></i> Say Color</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================== HEARING =================== -->
+        <section id="sec-hearing" class="page">
+
+            <!-- Sign Detector -->
+            <div id="hear-sign" class="tool active">
+                <div class="tool-top">
+                    <div class="tool-badge hear-accent"><i class="fas fa-hand-paper"></i> AI Sign Detector</div>
+                    <p class="tool-desc">Show ASL hand signs to camera. AI converts them to text and speech.</p>
+                </div>
+                <div class="tool-body">
+                    <div class="sign-grid">
+                        <div class="sign-cam-col">
+                            <div class="cam-frame">
+                                <video id="sign-video" autoplay playsinline></video>
+                                <canvas id="sign-canvas"></canvas>
+                                <div class="cam-placeholder" id="sign-ph">
+                                    <i class="fas fa-hand-peace"></i><span>Sign language camera</span>
+                                </div>
+                                <div class="live-tag" id="sign-live"><span class="live-dot"></span> LIVE</div>
+                            </div>
+                            <div class="btn-row">
+                                <button id="btn-sign-start" class="btn btn-glow"><i class="fas fa-play"></i> Start</button>
+                                <button id="btn-sign-stop" class="btn btn-ghost-danger" disabled><i class="fas fa-stop"></i> Stop</button>
+                                <button id="btn-sign-flip" class="btn btn-ghost"><i class="fas fa-sync-alt"></i></button>
+                            </div>
+                        </div>
+                        <div class="sign-out-col">
+                            <div class="sign-letter-card glass-panel">
+                                <small>Detected Sign</small>
+                                <div class="sign-big-letter" id="sign-letter">?</div>
+                                <div class="conf-track"><div class="conf-bar" id="sign-conf-bar"></div></div>
+                                <span class="conf-label" id="sign-conf-label">0%</span>
+                            </div>
+                            <div class="sign-text-card glass-panel">
+                                <small>Built Text</small>
+                                <div class="sign-text-display" id="sign-text-display" aria-live="polite">
+                                    <span class="dim-text">Detected signs form words here...</span>
+                                </div>
+                                <div class="btn-row compact">
+                                    <button id="btn-sign-speak" class="btn btn-glow btn-sm"><i class="fas fa-volume-up"></i></button>
+                                    <button id="btn-sign-space" class="btn btn-ghost btn-sm">Space</button>
+                                    <button id="btn-sign-del" class="btn btn-ghost btn-sm"><i class="fas fa-backspace"></i></button>
+                                    <button id="btn-sign-clear" class="btn btn-ghost-danger btn-sm"><i class="fas fa-trash"></i></button>
+                                    <button id="btn-sign-copy" class="btn btn-ghost btn-sm"><i class="fas fa-copy"></i></button>
+                                </div>
+                            </div>
+                            <div class="hand-meta glass-panel">
+                                <p>Fingers: <span id="h-fingers">0</span></p>
+                                <p>Hand: <span id="h-hand">—</span></p>
+                                <p>Gesture: <span id="h-gesture">—</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Captions -->
+            <div id="hear-caption" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge hear-accent"><i class="fas fa-closed-captioning"></i> Live Captions</div>
+                    <p class="tool-desc">Real-time speech-to-text captioning. 13+ languages supported.</p>
+                </div>
+                <div class="tool-body center-col">
+                    <div class="mic-ring-wrap">
+                        <div class="mic-ring" id="caption-ring">
+                            <button id="btn-caption-start" class="mic-main-btn" aria-label="Start captioning">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                        <div class="mic-visualizer" id="caption-viz">
+                            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <p class="mic-label" id="caption-label">Tap to start live captioning</p>
+
+                    <div class="caption-opts">
+                        <select id="caption-lang" class="modern-select">
+                            <option value="en-US">English (US)</option>
+                            <option value="en-GB">English (UK)</option>
+                            <option value="es-ES">Spanish</option>
+                            <option value="fr-FR">French</option>
+                            <option value="de-DE">German</option>
+                            <option value="hi-IN">Hindi</option>
+                            <option value="ja-JP">Japanese</option>
+                            <option value="ko-KR">Korean</option>
+                            <option value="zh-CN">Chinese</option>
+                            <option value="ar-SA">Arabic</option>
+                            <option value="pt-BR">Portuguese</option>
+                            <option value="ru-RU">Russian</option>
+                            <option value="it-IT">Italian</option>
+                        </select>
+                        <label class="chip-check"><input type="checkbox" id="cap-continuous" checked> Continuous</label>
+                    </div>
+
+                    <div class="transcript-card glass-panel wide">
+                        <div class="transcript-top">
+                            <h4>Transcript</h4>
+                            <div class="btn-row compact">
+                                <button id="btn-cap-copy" class="btn btn-ghost btn-xs"><i class="fas fa-copy"></i></button>
+                                <button id="btn-cap-dl" class="btn btn-ghost btn-xs"><i class="fas fa-download"></i></button>
+                                <button id="btn-cap-clear" class="btn btn-ghost-danger btn-xs"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <div id="caption-transcript" class="transcript-body" aria-live="polite">
+                            <span class="dim-text">Speech appears as text here...</span>
+                        </div>
+                        <div id="caption-interim" class="interim-line"></div>
+                    </div>
+
+                    <button id="btn-fullscreen-cap" class="btn btn-ghost" style="margin-top:12px;">
+                        <i class="fas fa-expand"></i> Fullscreen Caption
+                    </button>
+
+                    <div class="viz-strip">
+                        <canvas id="audio-viz" width="600" height="60"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sound Visualizer -->
+            <div id="hear-sound" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge hear-accent"><i class="fas fa-wave-square"></i> Sound Visualizer</div>
+                    <p class="tool-desc">See sounds around you as visual patterns. Get alerts for loud noises.</p>
+                </div>
+                <div class="tool-body center-col">
+                    <div class="sound-canvas-wrap">
+                        <canvas id="sound-canvas" width="700" height="260"></canvas>
+                    </div>
+                    <div class="db-meter">
+                        <div class="db-bar"><div class="db-fill" id="db-fill"></div></div>
+                        <span class="db-val" id="db-val">0 dB</span>
+                    </div>
+                    <div class="btn-row">
+                        <button id="btn-sound-start" class="btn btn-glow"><i class="fas fa-play"></i> Listen</button>
+                        <button id="btn-sound-stop" class="btn btn-ghost-danger" disabled><i class="fas fa-stop"></i> Stop</button>
+                    </div>
+                    <div class="glass-panel" style="max-width:420px;width:100%;">
+                        <label class="chip-check"><input type="checkbox" id="alert-loud" checked> ⚡ Flash on loud sounds</label>
+                        <div class="mini-setting" style="margin-top:10px;">
+                            <label>Threshold: <span id="thresh-v">70</span> dB</label>
+                            <input type="range" id="sound-thresh" class="modern-range" min="30" max="100" step="5" value="70">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Alerts -->
+            <div id="hear-alerts" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge hear-accent"><i class="fas fa-bell"></i> Visual Alerts</div>
+                    <p class="tool-desc">Visual notifications for audio events like doorbells, alarms, and speech.</p>
+                </div>
+                <div class="tool-body">
+                    <div class="alert-grid">
+                        <div class="alert-item glass-panel"><i class="fas fa-bell"></i><h4>Doorbell</h4><label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label></div>
+                        <div class="alert-item glass-panel"><i class="fas fa-phone-alt"></i><h4>Phone</h4><label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label></div>
+                        <div class="alert-item glass-panel"><i class="fas fa-fire-alt"></i><h4>Fire Alarm</h4><label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label></div>
+                        <div class="alert-item glass-panel"><i class="fas fa-baby"></i><h4>Baby Cry</h4><label class="toggle-switch"><input type="checkbox"><span class="slider"></span></label></div>
+                        <div class="alert-item glass-panel"><i class="fas fa-dog"></i><h4>Dog Bark</h4><label class="toggle-switch"><input type="checkbox"><span class="slider"></span></label></div>
+                        <div class="alert-item glass-panel"><i class="fas fa-car"></i><h4>Car Horn</h4><label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label></div>
+                        <div class="alert-item glass-panel"><i class="fas fa-volume-up"></i><h4>Loud Sound</h4><label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label></div>
+                        <div class="alert-item glass-panel"><i class="fas fa-comment-dots"></i><h4>Speaking</h4><label class="toggle-switch"><input type="checkbox"><span class="slider"></span></label></div>
+                    </div>
+                    <div class="btn-row" style="justify-content:center;margin-top:20px;">
+                        <button id="btn-test-flash" class="btn btn-glow"><i class="fas fa-bolt"></i> Test Flash</button>
+                        <button id="btn-test-vib" class="btn btn-ghost"><i class="fas fa-mobile-alt"></i> Test Vibrate</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================== SPEECH =================== -->
+        <section id="sec-speech" class="page">
+
+            <!-- AAC Board -->
+            <div id="speech-aac" class="tool active">
+                <div class="tool-top">
+                    <div class="tool-badge speech-accent"><i class="fas fa-th-large"></i> AAC Communication</div>
+                    <p class="tool-desc">Tap picture symbols to build sentences. Speaks them aloud.</p>
+                </div>
+                <div class="tool-body">
+                    <!-- Sentence Strip -->
+                    <div class="sentence-strip glass-panel">
+                        <div class="sentence-display" id="aac-sentence" aria-live="polite">
+                            <span class="dim-text">Tap symbols to build a sentence...</span>
+                        </div>
+                        <div class="btn-row compact">
+                            <button id="btn-aac-speak" class="btn btn-glow"><i class="fas fa-volume-up"></i> SPEAK</button>
+                            <button id="btn-aac-del" class="btn btn-ghost"><i class="fas fa-backspace"></i></button>
+                            <button id="btn-aac-clear" class="btn btn-ghost-danger"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Category Tabs -->
+                    <div class="aac-tabs">
+                        <button class="aac-tab active" data-aac="basic">⭐ Basic</button>
+                        <button class="aac-tab" data-aac="feelings">😊 Feelings</button>
+                        <button class="aac-tab" data-aac="needs">🍕 Needs</button>
+                        <button class="aac-tab" data-aac="actions">🏃 Actions</button>
+                        <button class="aac-tab" data-aac="places">🏠 Places</button>
+                        <button class="aac-tab" data-aac="people">👨‍👩‍👦 People</button>
+                        <button class="aac-tab" data-aac="questions">❓ Questions</button>
+                    </div>
+
+                    <!-- Symbol Grid -->
+                    <div class="aac-grid" id="aac-grid"></div>
+                </div>
+            </div>
+
+            <!-- Text to Speech -->
+            <div id="speech-tts" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge speech-accent"><i class="fas fa-keyboard"></i> Text to Speech</div>
+                    <p class="tool-desc">Type or select quick phrases. The app speaks for you.</p>
+                </div>
+                <div class="tool-body">
+                    <div class="tts-grid">
+                        <div class="tts-main-col">
+                            <h4><i class="fas fa-bolt"></i> Quick Phrases</h4>
+                            <div class="qp-grid">
+                                <button class="qp" data-p="Hello, how are you?">👋 Hello</button>
+                                <button class="qp" data-p="Thank you!">🙏 Thanks</button>
+                                <button class="qp" data-p="Yes">✅ Yes</button>
+                                <button class="qp" data-p="No">❌ No</button>
+                                <button class="qp" data-p="I need help">🆘 Help</button>
+                                <button class="qp" data-p="Please wait">⏳ Wait</button>
+                                <button class="qp" data-p="I don't understand">🤷 Don't Understand</button>
+                                <button class="qp" data-p="Can you repeat?">🔄 Repeat</button>
+                                <button class="qp" data-p="Goodbye!">👋 Bye</button>
+                                <button class="qp" data-p="I am fine">😊 Fine</button>
+                                <button class="qp" data-p="I am not well">😷 Not Well</button>
+                                <button class="qp" data-p="I am hungry">🍕 Hungry</button>
+                                <button class="qp" data-p="I am thirsty">💧 Thirsty</button>
+                                <button class="qp" data-p="I am in pain">🤕 Pain</button>
+                                <button class="qp" data-p="Where is the bathroom?">🚻 Bathroom</button>
+                                <button class="qp" data-p="I cannot speak. I use this device.">📱 Can't Speak</button>
+                            </div>
+
+                            <h4 style="margin-top:20px;"><i class="fas fa-keyboard"></i> Custom Message</h4>
+                            <textarea id="tts-input" class="modern-textarea" rows="4" placeholder="Type your message..." aria-label="Message to speak"></textarea>
+                            <div class="predict-row" id="tts-predict"></div>
+                            <div class="btn-row">
+                                <button id="btn-tts-speak" class="btn btn-glow"><i class="fas fa-play"></i> Speak</button>
+                                <button id="btn-tts-pause" class="btn btn-ghost" disabled><i class="fas fa-pause"></i></button>
+                                <button id="btn-tts-stop" class="btn btn-ghost-danger" disabled><i class="fas fa-stop"></i></button>
+                            </div>
+                        </div>
+                        <div class="tts-side-col glass-panel">
+                            <h4><i class="fas fa-sliders-h"></i> Voice Settings</h4>
+                            <div class="mini-setting"><label>Voice</label><select id="tts-voice" class="modern-select"></select></div>
+                            <div class="mini-setting"><label>Speed <span id="tts-spd-v">1.0</span>x</label><input type="range" id="tts-spd" class="modern-range" min="0.1" max="3" step="0.1" value="1"></div>
+                            <div class="mini-setting"><label>Pitch <span id="tts-pit-v">1.0</span></label><input type="range" id="tts-pit" class="modern-range" min="0" max="2" step="0.1" value="1"></div>
+                            <div class="mini-setting"><label>Volume <span id="tts-vol-v">1.0</span></label><input type="range" id="tts-vol" class="modern-range" min="0" max="1" step="0.1" value="1"></div>
+                            <hr class="divider">
+                            <h4><i class="fas fa-star"></i> Saved</h4>
+                            <div id="tts-saved-list"></div>
+                            <button id="btn-tts-save" class="btn btn-ghost btn-sm" style="margin-top:8px;"><i class="fas fa-plus"></i> Save Current</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Picture Cards -->
+            <div id="speech-cards" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge speech-accent"><i class="fas fa-images"></i> Picture Cards</div>
+                    <p class="tool-desc">Large, clear picture cards. Tap any card to speak the phrase.</p>
+                </div>
+                <div class="tool-body">
+                    <div class="picture-grid" id="picture-grid"></div>
+                </div>
+            </div>
+
+            <!-- Sentence Builder -->
+            <div id="speech-builder" class="tool">
+                <div class="tool-top">
+                    <div class="tool-badge speech-accent"><i class="fas fa-puzzle-piece"></i> Sentence Builder</div>
+                    <p class="tool-desc">Build sentences by tapping word categories. Speaks the full sentence.</p>
+                </div>
+                <div class="tool-body">
+                    <div class="sentence-strip glass-panel">
+                        <div class="sentence-display" id="builder-sentence" aria-live="polite">
+                            <span class="dim-text">Tap words below to build a sentence...</span>
+                        </div>
+                        <div class="btn-row compact">
+                            <button id="btn-build-speak" class="btn btn-glow"><i class="fas fa-volume-up"></i> SPEAK</button>
+                            <button id="btn-build-del" class="btn btn-ghost"><i class="fas fa-backspace"></i></button>
+                            <button id="btn-build-clear" class="btn btn-ghost-danger"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="builder-cats">
+                        <div class="build-cat glass-panel"><h4>👤 Subject</h4><div class="build-words">
+                            <button class="wb" data-w="I">I</button><button class="wb" data-w="You">You</button><button class="wb" data-w="He">He</button><button class="wb" data-w="She">She</button><button class="wb" data-w="We">We</button><button class="wb" data-w="They">They</button>
+                        </div></div>
+                        <div class="build-cat glass-panel"><h4>🏃 Verb</h4><div class="build-words">
+                            <button class="wb" data-w="want">want</button><button class="wb" data-w="need">need</button><button class="wb" data-w="like">like</button><button class="wb" data-w="have">have</button><button class="wb" data-w="go to">go to</button><button class="wb" data-w="eat">eat</button><button class="wb" data-w="drink">drink</button><button class="wb" data-w="feel">feel</button><button class="wb" data-w="am">am</button><button class="wb" data-w="can">can</button>
+                        </div></div>
+                        <div class="build-cat glass-panel"><h4>📦 Object</h4><div class="build-words">
+                            <button class="wb" data-w="water">water</button><button class="wb" data-w="food">food</button><button class="wb" data-w="medicine">medicine</button><button class="wb" data-w="bathroom">bathroom</button><button class="wb" data-w="help">help</button><button class="wb" data-w="home">home</button><button class="wb" data-w="doctor">doctor</button><button class="wb" data-w="phone">phone</button>
+                        </div></div>
+                        <div class="build-cat glass-panel"><h4>🎨 Describe</h4><div class="build-words">
+                            <button class="wb" data-w="happy">happy</button><button class="wb" data-w="sad">sad</button><button class="wb" data-w="tired">tired</button><button class="wb" data-w="hungry">hungry</button><button class="wb" data-w="thirsty">thirsty</button><button class="wb" data-w="sick">sick</button><button class="wb" data-w="please">please</button><button class="wb" data-w="now">now</button>
+                        </div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================== EMERGENCY =================== -->
+        <section id="sec-emergency" class="page">
+            <div id="sos-main" class="tool active">
+                <div class="tool-top sos-top">
+                    <div class="tool-badge sos-accent"><i class="fas fa-exclamation-triangle"></i> Emergency SOS</div>
+                    <p class="tool-desc">Instant emergency communication. One tap = loud spoken alert.</p>
+                </div>
+                <div class="tool-body">
+                    <div class="sos-grid">
+                        <button class="sos-card critical" data-m="I need an ambulance! Medical emergency!">
+                            <i class="fas fa-ambulance"></i><span>MEDICAL</span>
+                        </button>
+                        <button class="sos-card critical" data-m="Call the police! I am in danger!">
+                            <i class="fas fa-shield-alt"></i><span>POLICE</span>
+                        </button>
+                        <button class="sos-card warn" data-m="Fire! Evacuate and call fire services!">
+                            <i class="fas fa-fire"></i><span>FIRE</span>
+                        </button>
+                        <button class="sos-card warn" data-m="I am lost. Please help me.">
+                            <i class="fas fa-map-marker-alt"></i><span>LOST</span>
+                        </button>
+                        <button class="sos-card info-sos" data-m="I have a disability. I need assistance.">
+                            <i class="fas fa-wheelchair"></i><span>ASSIST</span>
+                        </button>
+                        <button class="sos-card info-sos" data-m="I cannot speak. Please read this screen.">
+                            <i class="fas fa-comment-slash"></i><span>MUTE</span>
+                        </button>
+                        <button class="sos-card info-sos" data-m="I cannot hear. Please write or type.">
+                            <i class="fas fa-deaf"></i><span>DEAF</span>
+                        </button>
+                        <button class="sos-card info-sos" data-m="I am blind. Please guide me verbally.">
+                            <i class="fas fa-eye-slash"></i><span>BLIND</span>
+                        </button>
+                    </div>
+
+                    <div class="sos-custom glass-panel">
+                        <h4>Custom Message</h4>
+                        <textarea id="sos-msg" class="modern-textarea" rows="2" placeholder="Type emergency message..."></textarea>
+                        <div class="btn-row">
+                            <button id="btn-sos-speak" class="btn btn-danger-glow"><i class="fas fa-bullhorn"></i> SPEAK LOUD</button>
+                            <button id="btn-sos-flash" class="btn btn-ghost"><i class="fas fa-lightbulb"></i> Flash</button>
+                        </div>
+                    </div>
+
+                    <div class="sos-two-col">
+                        <div class="glass-panel">
+                            <h4><i class="fas fa-crosshairs"></i> My Location</h4>
+                            <button id="btn-sos-loc" class="btn btn-glow" style="margin:10px 0;"><i class="fas fa-map-marked-alt"></i> Get Location</button>
+                            <div id="sos-loc-result"></div>
+                        </div>
+                        <div class="glass-panel">
+                            <h4><i class="fas fa-id-card"></i> Medical ID</h4>
+                            <input type="text" id="med-name" class="modern-input" placeholder="Name">
+                            <input type="text" id="med-condition" class="modern-input" placeholder="Condition">
+                            <input type="text" id="med-contact" class="modern-input" placeholder="Emergency Contact">
+                            <input type="text" id="med-blood" class="modern-input" placeholder="Blood Type">
+                            <input type="text" id="med-allergy" class="modern-input" placeholder="Allergies">
+                            <div class="btn-row compact">
+                                <button id="btn-med-save" class="btn btn-glow btn-sm"><i class="fas fa-save"></i> Save</button>
+                                <button id="btn-med-show" class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> Show</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Fullscreen Caption Overlay -->
+    <div id="fs-caption" class="fullscreen-cap" style="display:none;">
+        <div class="fs-cap-text" id="fs-cap-text"></div>
+        <button class="fs-cap-close" id="btn-fs-cap-close">&times;</button>
+    </div>
+
+    <!-- Flash Alert -->
+    <div id="flash-overlay" class="flash-overlay"></div>
+
+    <!-- Medical Card Modal -->
+    <div id="med-modal" class="modal-wrap" style="display:none;">
+        <div class="modal-glass">
+            <button class="modal-x" id="btn-med-close">&times;</button>
+            <div id="med-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toasts" class="toast-stack" aria-live="assertive"></div>
+
+    <!-- Footer -->
+    <footer class="modern-footer">
+        <div class="footer-inner">
+            <p>© 2026 SilentVoice · Built with <span class="heart">❤</span> for everyone</p>
+            <p class="footer-small">100% browser-based · No data collected · Open source</p>
+        </div>
+    </footer>
+
+    <script src="js/utils.js"></script>
+    <script src="js/handGestures.js"></script>
+    <script src="js/blindness.js"></script>
+    <script src="js/hearing.js"></script>
+    <script src="js/speech.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
